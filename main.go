@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -8,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"time"
 )
 
 // User holds information of the username and the password.
@@ -65,26 +67,42 @@ func main() {
 
 	InitSessionStore()
 
-	http.HandleFunc("/", indexHandler)
-	http.HandleFunc("/login", loginHandler)
-	http.HandleFunc("/logout", logoutHandler)
-	http.HandleFunc("/userspace", userspaceHandler)
-	http.HandleFunc("/upload", uploadHandler)
-	http.HandleFunc("/static/", staticHandler)
-	http.HandleFunc("/file/", fileHandler)
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", indexHandler)
+	mux.HandleFunc("POST /login", loginHandler)
+	mux.HandleFunc("POST /logout", logoutHandler)
+	mux.HandleFunc("GET /userspace", userspaceHandler)
+	mux.HandleFunc("POST /upload", uploadHandler)
+	mux.HandleFunc("GET /static/", staticHandler)
+	mux.HandleFunc("/file/", fileHandler)
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt)
 
+	server := &http.Server{
+		Addr:         ":" + *port,
+		Handler:      mux,
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  120 * time.Second,
+	}
+
 	go func() {
 		log.Println("Starting to listen on port", *port)
-		err = http.ListenAndServe(":"+*port, nil)
-		if err != nil {
+		err = server.ListenAndServe()
+		if err != nil && err != http.ErrServerClosed {
 			log.Fatal("ListenAndServe: ", err)
 		}
 	}()
 
 	<-stop
 	fmt.Println()
+	log.Println("dropf shutting down...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		log.Printf("Shutdown error: %v\n", err)
+	}
 	log.Println("dropf stopped")
 }
