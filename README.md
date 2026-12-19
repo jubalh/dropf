@@ -16,15 +16,33 @@ For this reason files will be directly stored in a users directory for associati
 
 ## Installation
 
+```sh
+go install github.com/jubalh/dropf@latest
 ```
-go get github.com/jubalh/dropf
+
+Or build from source:
+
+```sh
+git clone https://github.com/jubalh/dropf.git
+cd dropf
+go build
 ```
 
 ## Usage
 
-Use the example `config.json` and place it next to the binary. Edit it to add users.
-Place the `static` and `templates` directories next to the binary.
-Then run it.
+1. Copy or edit `config.json` and place it next to the binary to configure the storage path and users.
+2. Ensure the `static` and `templates` directories are placed next to the binary.
+3. Run the binary:
+
+```sh
+./dropf
+```
+
+By default, dropf listens on port `9090`. You can specify a custom port with the `-port` flag:
+
+```sh
+./dropf -port 8080
+```
 
 ## Screenshots
 
