@@ -257,9 +257,17 @@ func fileHandler(response http.ResponseWriter, request *http.Request) {
 	targetPath := filepath.Join(Config.Path, username, filename)
 
 	if action == "view" {
+		if request.Method != "GET" {
+			http.Error(response, "Method Not Allowed", http.StatusMethodNotAllowed)
+			return
+		}
 		log.Printf("%s views %s\n", username, filename)
 		http.ServeFile(response, request, targetPath)
 	} else if action == "delete" {
+		if request.Method != "POST" {
+			http.Error(response, "Method Not Allowed", http.StatusMethodNotAllowed)
+			return
+		}
 		log.Printf("Deleted file: %s by %s", filename, username)
 		err = os.Remove(targetPath)
 		if err != nil {

@@ -37,7 +37,11 @@
 					<td><a href="/file/view/{{ $.Username }}/{{ .Name }}"> {{ .Name }} </a></td>
 					<td>{{ .Size }} </td>
 					<td>{{ .ModTime }} </td>
-					<td><a href="/file/delete/{{ $.Username }}/{{ .Name }}"> Delete </a></td>
+					<td>
+						<form method="post" action="/file/delete/{{ $.Username }}/{{ .Name }}" style="margin:0;">
+							<button type="submit">Delete</button>
+						</form>
+					</td>
 				</tr>
 				{{ end }}
 			</table>
