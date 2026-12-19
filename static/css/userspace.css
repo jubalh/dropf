@@ -3,29 +3,79 @@ h1 {
 	margin-top: 0;
 }
 
-#account-section {
+.navbar {
 	width: 100%;
-	margin-bottom: 20px;
-	padding: 12px 20px;
-	background-color: #1847a3;
-	color: white;
-	font-weight: bold;
+	background: #ffffff;
+	padding: 12px 28px;
+	border-bottom: 1px solid #e2e8f0;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
+	position: sticky;
+	top: 0;
+	z-index: 100;
 }
 
-#account-section p {
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	text-decoration: none;
+}
+
+.nav-logo {
+	height: 36px;
+	width: auto;
+}
+
+.nav-title {
+	font-size: 1.35rem;
+	font-weight: 700;
+	color: #1e293b;
+	letter-spacing: -0.02em;
+}
+
+.nav-user {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.user-pill {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: #f1f5f9;
+	padding: 6px 14px;
+	border-radius: 20px;
+	border: 1px solid #e2e8f0;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: #334155;
+}
+
+.logout-form {
 	margin: 0;
 }
 
-#account-section form {
-	margin: 0;
-}
-
-#account-section button {
+.btn-logout {
+	background: transparent;
+	color: #64748b;
+	border: 1.5px solid #cbd5e1;
 	padding: 6px 16px;
+	border-radius: 8px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
 	min-height: 36px;
+	transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+	background: #fef2f2;
+	color: #dc2626;
+	border-color: #fca5a5;
 }
 
 #upload-section {
@@ -187,23 +237,23 @@ h1 {
 }
 
 @media (max-width: 600px) {
-	#account-section {
-		flex-direction: column;
-		gap: 10px;
-		text-align: center;
+	.navbar {
+		padding: 10px 14px;
+	}
+
+	.nav-title {
+		display: none;
+	}
+
+	.user-name {
+		max-width: 100px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	#upload-section, #files-section {
 		margin: 12px;
 		padding: 12px;
-	}
-
-	.upload-box {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	.upload-box input[type=submit] {
-		width: 100%;
 	}
 }

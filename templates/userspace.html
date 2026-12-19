@@ -8,12 +8,20 @@
 	</head>
 	<body>
 
-		<section id="account-section">
-			<p>Welcome, {{ .Username }}</p>
-			<form method="post" action="/logout">
-				<button type="submit">Logout</button>
-			</form>
-		</section>
+		<header class="navbar">
+			<div class="nav-brand">
+				<img src="/static/images/dropf.png" alt="dropf logo" class="nav-logo">
+				<span class="nav-title">dropf</span>
+			</div>
+			<div class="nav-user">
+				<div class="user-pill">
+					<span class="user-name">{{ .Username }}</span>
+				</div>
+				<form method="post" action="/logout" class="logout-form">
+					<button type="submit" class="btn-logout">Logout</button>
+				</form>
+			</div>
+		</header>
 
 		<section id="upload-section">
 			<form id="upload-form" enctype="multipart/form-data" action="/upload" method="post">
