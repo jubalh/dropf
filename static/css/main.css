@@ -3,20 +3,26 @@
 }
 
 body {
-  background-color: #E0EBF5;
+  background-color: #f1f5f9;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   margin: 0;
   padding: 0;
+  color: #1e293b;
 }
 
 button, input[type=button], input[type=submit] {
-  background-color: #375EAB;
+  background-color: #2563eb;
   color: white;
   border: none;
   padding: 10px 24px;
-  font-weight: bold;
-  border-radius: 50px;
+  font-weight: 600;
+  border-radius: 8px;
   cursor: pointer;
   min-height: 44px;
   font-size: 1rem;
+  transition: background-color 0.2s ease;
+}
+
+button:hover, input[type=button]:hover, input[type=submit]:hover {
+  background-color: #1d4ed8;
 }

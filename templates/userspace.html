@@ -23,54 +23,62 @@
 			</div>
 		</header>
 
-		<section id="upload-section">
-			<form id="upload-form" enctype="multipart/form-data" action="/upload" method="post">
-				<div class="dropzone" id="drop-zone">
-					<svg class="dropzone-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#375eab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-						<polyline points="17 8 12 3 7 8"></polyline>
-						<line x1="12" y1="3" x2="12" y2="15"></line>
-					</svg>
-					<p class="dropzone-title">Drop files here to upload</p>
-					<p class="dropzone-sub">or <span class="browse-btn">browse from your device</span></p>
-					<input type="file" name="ufiles" id="ufiles" multiple="multiple" accept="image/*,video/*,*/*" class="visually-hidden"/>
-				</div>
-				<div id="progress-container">
-					<div class="progress-track">
-						<div id="progress-bar"></div>
+		<main class="main-container">
+			<section id="upload-section" class="card">
+				<form id="upload-form" enctype="multipart/form-data" action="/upload" method="post">
+					<div class="dropzone" id="drop-zone">
+						<svg class="dropzone-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+							<polyline points="17 8 12 3 7 8"></polyline>
+							<line x1="12" y1="3" x2="12" y2="15"></line>
+						</svg>
+						<p class="dropzone-title">Drop files here to upload</p>
+						<p class="dropzone-sub">or <span class="browse-btn">browse from your device</span></p>
+						<input type="file" name="ufiles" id="ufiles" multiple="multiple" accept="image/*,video/*,*/*" class="visually-hidden"/>
 					</div>
-					<div id="upload-status"></div>
-				</div>
-			</form>
-		</section>
+					<div id="progress-container">
+						<div class="progress-track">
+							<div id="progress-bar"></div>
+						</div>
+						<div id="upload-status"></div>
+					</div>
+				</form>
+			</section>
 
-		<section id="files-section">
 			{{ if .Files }}
-			<h1>List of files</h1>
-			<div class="table-container">
-				<table id="file-table">
-					<tr>
-						<th>Name</th>
-						<th>Size</th>
-						<th>Date</th>
-						<th></th>
-					</tr>
-					{{ range .Files }}
-					<tr>
-						<td><a href="/file/view/{{ $.Username }}/{{ .Name }}"> {{ .Name }} </a></td>
-						<td>{{ .Size }} </td>
-						<td>{{ .ModTime }} </td>
-						<td>
-							<form method="post" action="/file/delete/{{ $.Username }}/{{ .Name }}" style="margin:0;">
-								<button type="submit">Delete</button>
-							</form>
-						</td>
-					</tr>
-					{{ end }}
-				</table>
-			</div>
+			<section id="files-section" class="card">
+				<div class="section-header">
+					<h2>Uploaded Files</h2>
+				</div>
+				<div class="table-container">
+					<table id="file-table">
+						<thead>
+							<tr>
+								<th>Name</th>
+								<th>Size</th>
+								<th>Date</th>
+								<th class="th-actions"></th>
+							</tr>
+						</thead>
+						<tbody>
+							{{ range .Files }}
+							<tr>
+								<td class="td-name"><a href="/file/view/{{ $.Username }}/{{ .Name }}"> {{ .Name }} </a></td>
+								<td class="td-size">{{ .Size }}</td>
+								<td class="td-date">{{ .ModTime }}</td>
+								<td class="td-actions">
+									<form method="post" action="/file/delete/{{ $.Username }}/{{ .Name }}" style="margin:0;">
+										<button type="submit" class="btn-delete">Delete</button>
+									</form>
+								</td>
+							</tr>
+							{{ end }}
+						</tbody>
+					</table>
+				</div>
+			</section>
 			{{ end }}
-		</section>
+		</main>
 
 		<script>
 			function uploadFormData(formData) {

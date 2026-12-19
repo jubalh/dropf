@@ -78,13 +78,32 @@ h1 {
 	border-color: #fca5a5;
 }
 
-#upload-section {
-	margin: 20px;
-	padding: 24px;
-	background: white;
+.main-container {
+	max-width: 920px;
+	margin: 32px auto;
+	padding: 0 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.card {
+	background: #ffffff;
 	border-radius: 12px;
-	box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-	max-width: 800px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	padding: 24px;
+}
+
+.section-header {
+	margin-bottom: 16px;
+}
+
+.section-header h2 {
+	margin: 0;
+	font-size: 1.2rem;
+	font-weight: 600;
+	color: #0f172a;
 }
 
 .dropzone {
@@ -92,26 +111,26 @@ h1 {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	padding: 40px 20px;
-	border: 3px dashed #375eab;
-	border-radius: 12px;
-	background: #f8fbfe;
+	padding: 44px 20px;
+	border: 2px dashed #cbd5e1;
+	border-radius: 10px;
+	background: #f8fafc;
 	cursor: pointer;
 	text-align: center;
 	transition: all 0.2s ease;
 }
 
 .dropzone:hover {
-	border-color: #1847a3;
+	border-color: #3b82f6;
 	background: #f0f7ff;
 }
 
 .dropzone.drag-active {
-	border-color: #1847a3;
+	border-color: #2563eb;
 	border-style: solid;
-	background: #e2f0fe;
-	transform: scale(1.01);
-	box-shadow: 0 4px 14px rgba(55, 94, 171, 0.25);
+	background: #eff6ff;
+	transform: scale(1.005);
+	box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
 }
 
 .dropzone-icon {
@@ -125,19 +144,19 @@ h1 {
 
 .dropzone-title {
 	margin: 0;
-	font-size: 1.25rem;
+	font-size: 1.2rem;
 	font-weight: 600;
-	color: #1a202c;
+	color: #0f172a;
 }
 
 .dropzone-sub {
-	margin: 8px 0 0 0;
+	margin: 6px 0 0 0;
 	font-size: 0.95rem;
-	color: #718096;
+	color: #64748b;
 }
 
 .browse-btn {
-	color: #375eab;
+	color: #2563eb;
 	font-weight: 600;
 	text-decoration: underline;
 }
@@ -156,42 +175,36 @@ h1 {
 
 #progress-container {
 	display: none;
-	margin-top: 15px;
+	margin-top: 16px;
 	width: 100%;
 }
 
 .progress-track {
 	width: 100%;
-	height: 12px;
+	height: 10px;
 	background: #e2e8f0;
-	border-radius: 6px;
+	border-radius: 5px;
 	overflow: hidden;
 }
 
 #progress-bar {
 	width: 0%;
 	height: 100%;
-	background: #375eab;
+	background: #2563eb;
 	transition: width 0.2s ease;
 }
 
 #upload-status {
-	margin-top: 6px;
+	margin-top: 8px;
 	font-size: 0.875rem;
-	color: #4a5568;
-}
-
-#files-section {
-	margin: 20px;
+	color: #475569;
 }
 
 .table-container {
 	overflow-x: auto;
 	-webkit-overflow-scrolling: touch;
-	background: white;
+	border: 1px solid #f1f5f9;
 	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-	max-width: 1000px;
 }
 
 #file-table {
@@ -199,46 +212,71 @@ h1 {
 	border-collapse: collapse;
 }
 
-#file-table td, #file-table th {
-	border: 1px solid #e2e8f0;
-	padding: 12px 16px;
+#file-table th {
+	background-color: #f8fafc;
+	color: #475569;
+	font-size: 0.8rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	padding: 12px 18px;
 	text-align: left;
+	border-bottom: 1px solid #e2e8f0;
 }
 
-#file-table th {
-	background-color: #375EAB;
-	color: white;
+#file-table td {
+	padding: 14px 18px;
+	border-bottom: 1px solid #f1f5f9;
+	color: #334155;
+	font-size: 0.95rem;
+}
+
+#file-table tr:last-child td {
+	border-bottom: none;
 }
 
 #file-table tr:hover {
-	background-color: #f0f7ff;
+	background-color: #f8fafc;
 }
 
 #file-table td a {
-	color: #1847a3;
+	color: #2563eb;
 	text-decoration: none;
 	word-break: break-word;
 	font-weight: 500;
 }
 
 #file-table td a:hover {
+	color: #1d4ed8;
 	text-decoration: underline;
 }
 
-#file-table button {
-	padding: 6px 14px;
-	font-size: 0.875rem;
-	min-height: 36px;
-	background-color: #e53e3e;
+.th-actions, .td-actions {
+	text-align: right;
+	width: 100px;
 }
 
-#file-table button:hover {
-	background-color: #c53030;
+.btn-delete {
+	background-color: transparent;
+	color: #dc2626;
+	border: 1px solid #fecaca;
+	padding: 5px 12px;
+	font-size: 0.825rem;
+	font-weight: 500;
+	border-radius: 6px;
+	min-height: 32px;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+.btn-delete:hover {
+	background-color: #fef2f2;
+	border-color: #f87171;
 }
 
 @media (max-width: 600px) {
 	.navbar {
-		padding: 10px 14px;
+		padding: 10px 16px;
 	}
 
 	.nav-title {
@@ -252,8 +290,17 @@ h1 {
 		white-space: nowrap;
 	}
 
-	#upload-section, #files-section {
-		margin: 12px;
-		padding: 12px;
+	.main-container {
+		margin: 16px auto;
+		padding: 0 14px;
+		gap: 16px;
+	}
+
+	.card {
+		padding: 16px;
+	}
+
+	.dropzone {
+		padding: 30px 16px;
 	}
 }
