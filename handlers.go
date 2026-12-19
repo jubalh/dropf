@@ -66,7 +66,7 @@ func loginHandler(response http.ResponseWriter, request *http.Request) {
 					Name:     CookieName,
 					Value:    id,
 					HttpOnly: true,
-					Secure:   request.TLS != nil,
+					Secure:   request.TLS != nil || request.Header.Get("X-Forwarded-Proto") == "https",
 					SameSite: http.SameSiteLaxMode,
 					Path:     "/",
 				}

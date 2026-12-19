@@ -54,6 +54,45 @@ To enable HTTPS directly, pass the paths to your TLS certificate and private key
 
 When TLS is active, session cookies automatically use the `Secure` flag to ensure they are only transmitted over encrypted connections.
 
+### Running Behind an Nginx Reverse Proxy
+
+When deploying in production, you can bind dropf to localhost and let Nginx manage TLS termination and certificate renewal:
+
+1. Run dropf listening only on `127.0.0.1`:
+
+```sh
+./dropf -host 127.0.0.1 -port 9090
+```
+
+2. Configure Nginx:
+
+```nginx
+server {
+    listen 80;
+    server_name dropf.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name dropf.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/dropf.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/dropf.example.com/privkey.pem;
+
+    # Allow uploads up to dropf's limit (32MB)
+    client_max_body_size 35M;
+
+    location / {
+        proxy_pass http://127.0.0.1:9090;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
 ## Screenshots
 
 <img src="https://raw.githubusercontent.com/jubalh/dropf/master/screenshots/dropf-1.png">

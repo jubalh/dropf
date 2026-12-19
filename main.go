@@ -50,6 +50,7 @@ func main() {
 		os.Exit(1)
 	}
 
+	host := flag.String("host", "", "Host address to bind service on (e.g. 127.0.0.1)")
 	port := flag.String("port", "9090", "Port to start service on")
 	certFile := flag.String("cert", "", "Path to TLS certificate file (optional)")
 	keyFile := flag.String("key", "", "Path to TLS private key file (optional)")
@@ -81,8 +82,10 @@ func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt)
 
+	bindAddr := *host + ":" + *port
+
 	server := &http.Server{
-		Addr:         ":" + *port,
+		Addr:         bindAddr,
 		Handler:      mux,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
@@ -91,10 +94,10 @@ func main() {
 
 	go func() {
 		if *certFile != "" && *keyFile != "" {
-			log.Println("Starting to listen with TLS on port", *port)
+			log.Println("Starting to listen with TLS on", bindAddr)
 			err = server.ListenAndServeTLS(*certFile, *keyFile)
 		} else {
-			log.Println("Starting to listen on port", *port)
+			log.Println("Starting to listen on", bindAddr)
 			err = server.ListenAndServe()
 		}
 		if err != nil && err != http.ErrServerClosed {
