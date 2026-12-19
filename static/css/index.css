@@ -1,54 +1,105 @@
-.header{
+.header {
   width: 100%;
   text-align: center;
   background-color: #375EAB;
   color: white;
+  padding: 12px 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mainpart {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  padding: 40px 20px;
 }
 
 .Content {
   padding: 10px;
-  padding-left: 0px;
 }
 
 .leftContent {
-  /*width: 20%;*/
-  float: left;
   margin-right: 50px;
-}
-
-.rightContent {
-  /*width: 80%;*/
-}
-
-.mainpart {
-	display: flex;
-	justify-content: center;
-	align-items: center;
 }
 
 #icon {
   height: 120px;
 }
 
+.login {
+  background: white;
+  padding: 28px 32px;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  min-width: 300px;
+}
+
+.login h2 {
+  margin: 0 0 20px 0;
+  color: #1a202c;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4a5568;
+  margin-bottom: 6px;
+}
+
+.form-group input {
+  padding: 10px 14px;
+  border: 1.5px solid #cbd5e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.form-group input:focus {
+  border-color: #375EAB;
+  box-shadow: 0 0 0 3px rgba(55, 94, 171, 0.2);
+}
+
+.login button {
+  width: 100%;
+  margin-top: 8px;
+}
+
 @media (max-width: 600px) {
   .mainpart {
     flex-direction: column;
     text-align: center;
+    padding: 20px 15px;
   }
   .leftContent {
     margin-right: 0;
     margin-bottom: 20px;
-    float: none;
   }
-  .login input[type=text], .login input[type=password] {
+  .login {
     width: 100%;
-    padding: 10px;
-    font-size: 1rem;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    margin-top: 4px;
-  }
-  .login button {
-    width: 100%;
+    min-width: unset;
+    padding: 24px 20px;
   }
 }
