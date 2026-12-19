@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"html/template"
 	"io"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"net/url"
@@ -115,14 +114,21 @@ func userspaceHandler(response http.ResponseWriter, request *http.Request) {
 
 	f := []File{}
 
-	files, err := ioutil.ReadDir(filepath.Join(Config.Path, username))
+	files, err := os.ReadDir(filepath.Join(Config.Path, username))
 	if err != nil {
 		fmt.Printf("User %s did not upload any files yet\n", username)
 	}
 
 	for _, file := range files {
-		newf := File{Name: file.Name(), Size: file.Size()}
-		newf.ModTime = file.ModTime().Format("2006-01-02 10:10")
+		if file.IsDir() {
+			continue
+		}
+		info, err := file.Info()
+		if err != nil {
+			continue
+		}
+		newf := File{Name: file.Name(), Size: info.Size()}
+		newf.ModTime = info.ModTime().Format("2006-01-02 10:10")
 		f = append(f, newf)
 	}
 	filler := &Filler{Files: f, Username: username}
