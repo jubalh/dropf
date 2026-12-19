@@ -169,7 +169,6 @@ func logoutHandler(response http.ResponseWriter, request *http.Request) {
 func userspaceHandler(response http.ResponseWriter, request *http.Request) {
 	id, err := GetSessionID(request)
 	if err != nil {
-		fmt.Println("Debug: not logged in")
 		http.Redirect(response, request, "/", 302)
 		return
 	}
@@ -320,7 +319,6 @@ func fileHandler(response http.ResponseWriter, request *http.Request) {
 	}
 	username, err := GetUsername(id)
 	if err != nil {
-		fmt.Println("2")
 		fmt.Fprintln(os.Stderr, err)
 		http.Redirect(response, request, "/", 302)
 		return
