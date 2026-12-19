@@ -64,14 +64,17 @@ func loginHandler(response http.ResponseWriter, request *http.Request) {
 				id := CreateSession(username.Name)
 
 				cookie := &http.Cookie{
-					Name:  CookieName,
-					Value: id,
+					Name:     CookieName,
+					Value:    id,
+					HttpOnly: true,
+					SameSite: http.SameSiteLaxMode,
+					Path:     "/",
 				}
 
 				http.SetCookie(response, cookie)
 				target = "/userspace"
 
-				log.Printf("Logged in as: %s (%s)\n", username.Name, id)
+				log.Printf("Logged in as: %s\n", username.Name)
 			} else {
 				log.Printf("Failed login for user: %s\n", name)
 			}
@@ -91,7 +94,7 @@ func logoutHandler(response http.ResponseWriter, request *http.Request) {
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 		}
-		log.Printf("%s (%s) logged out\n", user, id)
+		log.Printf("%s logged out\n", user)
 		DestroySession(id)
 	}
 	http.Redirect(response, request, "/", 302)

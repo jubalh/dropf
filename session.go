@@ -6,10 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sync"
 )
 
 // SessionStore stores a session, mapping ID and username.
 var SessionStore map[string]string
+var sessionMu sync.RWMutex
 
 // CookieName is the name our cookie will have
 const CookieName string = "dropf"
@@ -25,22 +27,30 @@ func CreateSession(username string) (id string) {
 	rand.Read(data)
 	id = base64.StdEncoding.EncodeToString(data)
 
+	sessionMu.Lock()
 	SessionStore[id] = username
+	sessionMu.Unlock()
 
 	return id
 }
 
 // DestroySession destroys a session given a session ID.
 func DestroySession(id string) {
+	sessionMu.Lock()
 	delete(SessionStore, id)
+	sessionMu.Unlock()
 }
 
 // GetUsername returns a username for a given session ID.
 func GetUsername(id string) (string, error) {
-	if SessionStore[id] == "" {
+	sessionMu.RLock()
+	user := SessionStore[id]
+	sessionMu.RUnlock()
+
+	if user == "" {
 		return "", errors.New("No user for ID")
 	}
-	return SessionStore[id], nil
+	return user, nil
 }
 
 // GetSessionID returns a sessions ID.
@@ -50,7 +60,11 @@ func GetSessionID(r *http.Request) (id string, err error) {
 		return "", fmt.Errorf("No cookie named: %s", CookieName)
 	}
 
-	if SessionStore[cookie.Value] == "" {
+	sessionMu.RLock()
+	user := SessionStore[cookie.Value]
+	sessionMu.RUnlock()
+
+	if user == "" {
 		return "", fmt.Errorf("No session for cookie: %s", cookie.Value)
 	}
 	return cookie.Value, nil
