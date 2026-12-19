@@ -53,6 +53,43 @@ func TestPathTraversalPrevention(t *testing.T) {
 	}
 }
 
+func TestFileDelete(t *testing.T) {
+	Config.Path = t.TempDir()
+	username := "testuser"
+	Config.Users = []User{{Name: username, Password: "password"}}
+	InitSessionStore()
+	os.MkdirAll(filepath.Join(Config.Path, username), 0750)
+
+	testFilePath := filepath.Join(Config.Path, username, "to_delete.txt")
+	os.WriteFile(testFilePath, []byte("delete me"), 0644)
+
+	sessionID := CreateSession(username)
+
+	// Delete existing file
+	req := httptest.NewRequest("POST", "/file/delete/"+username+"/to_delete.txt", nil)
+	req.AddCookie(&http.Cookie{Name: CookieName, Value: sessionID})
+	rr := httptest.NewRecorder()
+	fileHandler(rr, req)
+
+	if rr.Code != http.StatusFound {
+		t.Errorf("Expected 302 redirect after delete, got %v", rr.Code)
+	}
+
+	if _, err := os.Stat(testFilePath); !os.IsNotExist(err) {
+		t.Errorf("Expected file to be deleted from disk")
+	}
+
+	// Delete non-existent file (should gracefully handle without error)
+	req2 := httptest.NewRequest("POST", "/file/delete/"+username+"/already_gone.txt", nil)
+	req2.AddCookie(&http.Cookie{Name: CookieName, Value: sessionID})
+	rr2 := httptest.NewRecorder()
+	fileHandler(rr2, req2)
+
+	if rr2.Code != http.StatusFound {
+		t.Errorf("Expected 302 redirect when deleting non-existent file, got %v", rr2.Code)
+	}
+}
+
 func TestLoginHandler(t *testing.T) {
 	Config.Users = []User{
 		{Name: "alice", Password: "secret_alice"},

@@ -363,11 +363,18 @@ func fileHandler(response http.ResponseWriter, request *http.Request) {
 			http.Error(response, "Method Not Allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		log.Printf("Deleted file: %s by %s", filename, username)
+
 		err = os.Remove(targetPath)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error removing files: %s\n", err)
+			if os.IsNotExist(err) {
+				log.Printf("File already deleted or does not exist: %s by %s\n", filename, username)
+			} else {
+				log.Printf("Error deleting file %s by %s: %v\n", filename, username, err)
+			}
+		} else {
+			log.Printf("Deleted file: %s by %s\n", filename, username)
 		}
+
 		http.Redirect(response, request, "/userspace", 302)
 	}
 }
