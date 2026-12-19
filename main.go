@@ -51,6 +51,8 @@ func main() {
 	}
 
 	port := flag.String("port", "9090", "Port to start service on")
+	certFile := flag.String("cert", "", "Path to TLS certificate file (optional)")
+	keyFile := flag.String("key", "", "Path to TLS private key file (optional)")
 	flag.Parse()
 
 	// Create directory where files will be saved
@@ -88,8 +90,13 @@ func main() {
 	}
 
 	go func() {
-		log.Println("Starting to listen on port", *port)
-		err = server.ListenAndServe()
+		if *certFile != "" && *keyFile != "" {
+			log.Println("Starting to listen with TLS on port", *port)
+			err = server.ListenAndServeTLS(*certFile, *keyFile)
+		} else {
+			log.Println("Starting to listen on port", *port)
+			err = server.ListenAndServe()
+		}
 		if err != nil && err != http.ErrServerClosed {
 			log.Fatal("ListenAndServe: ", err)
 		}

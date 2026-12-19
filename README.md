@@ -44,6 +44,16 @@ By default, dropf listens on port `9090`. You can specify a custom port with the
 ./dropf -port 8080
 ```
 
+### TLS / HTTPS (Let's Encrypt / Custom Certificates)
+
+To enable HTTPS directly, pass the paths to your TLS certificate and private key using the `-cert` and `-key` flags:
+
+```sh
+./dropf -cert /etc/letsencrypt/live/example.com/fullchain.pem -key /etc/letsencrypt/live/example.com/privkey.pem
+```
+
+When TLS is active, session cookies automatically use the `Secure` flag to ensure they are only transmitted over encrypted connections.
+
 ## Screenshots
 
 <img src="https://raw.githubusercontent.com/jubalh/dropf/master/screenshots/dropf-1.png">

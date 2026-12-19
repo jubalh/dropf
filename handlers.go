@@ -66,6 +66,7 @@ func loginHandler(response http.ResponseWriter, request *http.Request) {
 					Name:     CookieName,
 					Value:    id,
 					HttpOnly: true,
+					Secure:   request.TLS != nil,
 					SameSite: http.SameSiteLaxMode,
 					Path:     "/",
 				}
