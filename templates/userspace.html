@@ -16,11 +16,16 @@
 		</section>
 
 		<section id="upload-section">
-			<h1>Upload files</h1>
 			<form id="upload-form" enctype="multipart/form-data" action="/upload" method="post">
-				<div class="upload-box">
-					<input type="file" name="ufiles" id="ufiles" multiple="multiple" accept="image/*,video/*,*/*"/>
-					<input type="submit" id="upload-btn" value="Upload" />
+				<div class="dropzone" id="drop-zone">
+					<svg class="dropzone-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#375eab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+						<polyline points="17 8 12 3 7 8"></polyline>
+						<line x1="12" y1="3" x2="12" y2="15"></line>
+					</svg>
+					<p class="dropzone-title">Drop files here to upload</p>
+					<p class="dropzone-sub">or <span class="browse-btn">browse from your device</span></p>
+					<input type="file" name="ufiles" id="ufiles" multiple="multiple" accept="image/*,video/*,*/*" class="visually-hidden"/>
 				</div>
 				<div id="progress-container">
 					<div class="progress-track">
@@ -60,24 +65,16 @@
 		</section>
 
 		<script>
-			document.getElementById('upload-form').addEventListener('submit', function(e) {
-				var fileInput = document.getElementById('ufiles');
-				if (!fileInput.files.length) {
-					e.preventDefault();
-					return;
-				}
-				e.preventDefault();
-
-				var submitBtn = document.getElementById('upload-btn');
+			function uploadFormData(formData) {
 				var progressContainer = document.getElementById('progress-container');
 				var progressBar = document.getElementById('progress-bar');
 				var statusText = document.getElementById('upload-status');
 
-				submitBtn.disabled = true;
-				submitBtn.value = 'Uploading...';
 				progressContainer.style.display = 'block';
+				progressBar.style.width = '0%';
+				statusText.style.color = '#4a5568';
+				statusText.textContent = 'Uploading: 0%';
 
-				var formData = new FormData(this);
 				var xhr = new XMLHttpRequest();
 				xhr.open('POST', '/upload', true);
 
@@ -94,21 +91,74 @@
 						statusText.textContent = 'Upload complete! Refreshing...';
 						window.location.reload();
 					} else {
-						submitBtn.disabled = false;
-						submitBtn.value = 'Upload';
 						statusText.textContent = 'Upload failed: ' + (xhr.responseText || 'Server error');
 						statusText.style.color = '#e53e3e';
 					}
 				};
 
 				xhr.onerror = function() {
-					submitBtn.disabled = false;
-					submitBtn.value = 'Upload';
 					statusText.textContent = 'Network error during upload.';
 					statusText.style.color = '#e53e3e';
 				};
 
 				xhr.send(formData);
+			}
+
+			var dropZone = document.getElementById('drop-zone');
+			var fileInput = document.getElementById('ufiles');
+			var dropTitle = document.querySelector('.dropzone-title');
+
+			// Clicking anywhere in the dropzone opens file picker
+			dropZone.addEventListener('click', function() {
+				fileInput.click();
+			});
+
+			// Auto-upload when files are selected
+			fileInput.addEventListener('change', function() {
+				if (fileInput.files.length) {
+					var formData = new FormData(document.getElementById('upload-form'));
+					uploadFormData(formData);
+				}
+			});
+
+			['dragenter', 'dragover'].forEach(function(eventName) {
+				dropZone.addEventListener(eventName, function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					dropZone.classList.add('drag-active');
+					if (dropTitle) dropTitle.textContent = 'Release to drop files!';
+				});
+			});
+
+			['dragleave', 'dragend'].forEach(function(eventName) {
+				dropZone.addEventListener(eventName, function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					dropZone.classList.remove('drag-active');
+					if (dropTitle) dropTitle.textContent = 'Drop files here to upload';
+				});
+			});
+
+			dropZone.addEventListener('drop', function(e) {
+				e.preventDefault();
+				e.stopPropagation();
+				dropZone.classList.remove('drag-active');
+				if (dropTitle) dropTitle.textContent = 'Drop files here to upload';
+
+				var files = e.dataTransfer.files;
+				if (!files.length) return;
+
+				var formData = new FormData();
+				for (var i = 0; i < files.length; i++) {
+					formData.append('ufiles', files[i]);
+				}
+				uploadFormData(formData);
+			});
+
+			['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function(eventName) {
+				window.addEventListener(eventName, function(e) {
+					e.preventDefault();
+				});
 			});
 		</script>
 	</body>
