@@ -30,7 +30,12 @@ go build
 
 ## Usage
 
-1. Copy or edit `config.json` and place it next to the binary to configure the storage path and users.
+1. Copy `config.json.example` to `config.json` and configure the storage path and users:
+
+```sh
+cp config.json.example config.json
+```
+
 2. Ensure the `static` and `templates` directories are placed next to the binary.
 3. Run the binary:
 

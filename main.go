@@ -41,7 +41,10 @@ var Config struct {
 func readConfig() error {
 	f, err := os.Open("config.json")
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Can not read configuration file: ", err)
+		fmt.Fprintln(os.Stderr, "Cannot read configuration file 'config.json':", err)
+		if os.IsNotExist(err) {
+			fmt.Fprintln(os.Stderr, "Please copy 'config.json.example' to 'config.json' and edit it.")
+		}
 		return err
 	}
 	defer f.Close()
@@ -49,7 +52,7 @@ func readConfig() error {
 	decoder := json.NewDecoder(f)
 	err = decoder.Decode(&Config)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Can not decode json configuration file: ", err)
+		fmt.Fprintln(os.Stderr, "Cannot decode json configuration file:", err)
 		return err
 	}
 	return nil
