@@ -91,8 +91,11 @@
 				statusText.style.color = '#4a5568';
 				statusText.textContent = 'Uploading: 0%';
 
+				var form = document.getElementById('upload-form');
+				var uploadUrl = form ? (form.getAttribute('action') || form.action) : '/upload';
+
 				var xhr = new XMLHttpRequest();
-				xhr.open('POST', '/upload', true);
+				xhr.open('POST', uploadUrl, true);
 
 				xhr.upload.onprogress = function(e) {
 					if (e.lengthComputable) {
