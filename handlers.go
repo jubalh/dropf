@@ -73,36 +73,42 @@ func indexHandler(response http.ResponseWriter, request *http.Request) {
 func loginHandler(response http.ResponseWriter, request *http.Request) {
 	name := request.FormValue("name")
 	password := request.FormValue("password")
-	target := "/"
 
-	for _, username := range Config.Users {
-		if username.Name == name {
-			if username.Password == password {
-				id := CreateSession(username.Name)
-
-				cookie := &http.Cookie{
-					Name:     CookieName,
-					Value:    id,
-					HttpOnly: true,
-					Secure:   request.TLS != nil || request.Header.Get("X-Forwarded-Proto") == "https",
-					SameSite: http.SameSiteLaxMode,
-					Path:     "/",
-					MaxAge:   int(SessionTTL.Seconds()),
-				}
-
-				http.SetCookie(response, cookie)
-				target = "/userspace"
-
-				log.Printf("Logged in as: %s\n", username.Name)
-			} else {
-				log.Printf("Failed login for user: %s\n", name)
-			}
-		} else {
-			log.Printf("Failed login: %s\n", name) //TODO fix this. wants to check whether login with non existing user
+	var matchedUser *User
+	for _, u := range Config.Users {
+		if u.Name == name {
+			matchedUser = &u
+			break
 		}
 	}
 
-	http.Redirect(response, request, target, 302)
+	if matchedUser == nil {
+		log.Printf("Failed login: %s\n", name)
+		http.Redirect(response, request, "/", 302)
+		return
+	}
+
+	if matchedUser.Password != password {
+		log.Printf("Failed login for user: %s\n", name)
+		http.Redirect(response, request, "/", 302)
+		return
+	}
+
+	id := CreateSession(matchedUser.Name)
+
+	cookie := &http.Cookie{
+		Name:     CookieName,
+		Value:    id,
+		HttpOnly: true,
+		Secure:   request.TLS != nil || request.Header.Get("X-Forwarded-Proto") == "https",
+		SameSite: http.SameSiteLaxMode,
+		Path:     "/",
+		MaxAge:   int(SessionTTL.Seconds()),
+	}
+
+	http.SetCookie(response, cookie)
+	log.Printf("Logged in as: %s\n", matchedUser.Name)
+	http.Redirect(response, request, "/userspace", 302)
 }
 
 // logoutHandler logs the user out and destroys the cookie.

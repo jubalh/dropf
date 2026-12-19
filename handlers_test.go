@@ -52,11 +52,14 @@ func TestPathTraversalPrevention(t *testing.T) {
 }
 
 func TestLoginHandler(t *testing.T) {
-	Config.Users = []User{{Name: "admin", Password: "password123"}}
+	Config.Users = []User{
+		{Name: "alice", Password: "secret_alice"},
+		{Name: "bob", Password: "secret_bob"},
+	}
 	InitSessionStore()
 
-	// Setup POST form
-	form := "name=admin&password=password123"
+	// Logging in as the second user (bob)
+	form := "name=bob&password=secret_bob"
 	req := httptest.NewRequest("POST", "/login", strings.NewReader(form))
 	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
 	rr := httptest.NewRecorder()
@@ -67,6 +70,10 @@ func TestLoginHandler(t *testing.T) {
 		t.Errorf("Expected 302 redirect, got %v", rr.Code)
 	}
 
+	if loc := rr.Header().Get("Location"); loc != "/userspace" {
+		t.Errorf("Expected redirect to /userspace, got %v", loc)
+	}
+
 	cookies := rr.Result().Cookies()
 	if len(cookies) == 0 {
 		t.Fatalf("Expected session cookie")
@@ -74,6 +81,18 @@ func TestLoginHandler(t *testing.T) {
 
 	if cookies[0].HttpOnly != true {
 		t.Errorf("Expected HttpOnly cookie")
+	}
+
+	// Logging in as non-existent user should redirect to /
+	formBad := "name=nonexistent&password=wrong"
+	reqBad := httptest.NewRequest("POST", "/login", strings.NewReader(formBad))
+	reqBad.Header.Add("Content-Type", "application/x-www-form-urlencoded")
+	rrBad := httptest.NewRecorder()
+
+	loginHandler(rrBad, reqBad)
+
+	if loc := rrBad.Header().Get("Location"); loc != "/" {
+		t.Errorf("Expected redirect to / for bad user, got %v", loc)
 	}
 }
 
