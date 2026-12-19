@@ -16,8 +16,26 @@ import (
 // File holds information about the uploaded files.
 type File struct {
 	Name    string
-	Size    int64
+	Size    string
+	RawSize int64
 	ModTime string
+}
+
+// formatFileSize converts byte counts into human-readable strings (B, KB, MB, GB).
+func formatFileSize(bytes int64) string {
+	if bytes < 0 {
+		bytes = 0
+	}
+	const unit = 1024
+	if bytes < unit {
+		return fmt.Sprintf("%d B", bytes)
+	}
+	div, exp := int64(unit), 0
+	for n := bytes / unit; n >= unit; n /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %cB", float64(bytes)/float64(div), "KMGTPE"[exp])
 }
 
 // Filler is a type to fill in the template.
@@ -139,8 +157,12 @@ func userspaceHandler(response http.ResponseWriter, request *http.Request) {
 		if err != nil {
 			continue
 		}
-		newf := File{Name: file.Name(), Size: info.Size()}
-		newf.ModTime = info.ModTime().Format("2006-01-02 10:10")
+		newf := File{
+			Name:    file.Name(),
+			Size:    formatFileSize(info.Size()),
+			RawSize: info.Size(),
+			ModTime: info.ModTime().Format("2006-01-02 10:10"),
+		}
 		f = append(f, newf)
 	}
 	filler := &Filler{Files: f, Username: username}

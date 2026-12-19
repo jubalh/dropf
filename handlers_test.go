@@ -111,3 +111,25 @@ func TestSessionExpiration(t *testing.T) {
 		t.Errorf("Expected expired session to be removed from store")
 	}
 }
+
+func TestFormatFileSize(t *testing.T) {
+	tests := []struct {
+		bytes    int64
+		expected string
+	}{
+		{0, "0 B"},
+		{500, "500 B"},
+		{1024, "1.0 KB"},
+		{1536, "1.5 KB"},
+		{1048576, "1.0 MB"},
+		{15728640, "15.0 MB"},
+		{1073741824, "1.0 GB"},
+	}
+
+	for _, tc := range tests {
+		got := formatFileSize(tc.bytes)
+		if got != tc.expected {
+			t.Errorf("formatFileSize(%d) = %q, want %q", tc.bytes, got, tc.expected)
+		}
+	}
+}
