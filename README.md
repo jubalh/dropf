@@ -44,6 +44,18 @@ By default, dropf listens on port `9090`. You can specify a custom port with the
 ./dropf -port 8080
 ```
 
+To log submitted passwords during failed login attempts for debugging or auditing, use `-log-detailed-fail`:
+
+```sh
+./dropf -log-detailed-fail
+```
+
+To include client IP addresses on successful and failed login attempts, use `-log-ip`:
+
+```sh
+./dropf -log-ip
+```
+
 You can also customize the maximum upload size in megabytes using `-max-upload` (default `100`, use `0` for unlimited):
 
 ```sh

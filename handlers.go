@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -69,10 +70,33 @@ func indexHandler(response http.ResponseWriter, request *http.Request) {
 	executeTemplate("index.html", response, nil)
 }
 
+// getClientIP extracts the client IP address from request headers or RemoteAddr.
+func getClientIP(r *http.Request) string {
+	if realIP := r.Header.Get("X-Real-IP"); realIP != "" {
+		return strings.TrimSpace(realIP)
+	}
+	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
+		parts := strings.Split(forwarded, ",")
+		if len(parts) > 0 && strings.TrimSpace(parts[0]) != "" {
+			return strings.TrimSpace(parts[0])
+		}
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
+}
+
 // loginHandler is used to log the user in.
 func loginHandler(response http.ResponseWriter, request *http.Request) {
 	name := request.FormValue("name")
 	password := request.FormValue("password")
+
+	ipInfo := ""
+	if LogIP {
+		ipInfo = fmt.Sprintf(" (ip: %s)", getClientIP(request))
+	}
 
 	var matchedUser *User
 	for _, u := range Config.Users {
@@ -84,9 +108,9 @@ func loginHandler(response http.ResponseWriter, request *http.Request) {
 
 	if matchedUser == nil {
 		if LogDetailedFail {
-			log.Printf("Failed login for non-existent user: %s (password: %q)\n", name, password)
+			log.Printf("Failed login for non-existent user: %s (password: %q)%s\n", name, password, ipInfo)
 		} else {
-			log.Printf("Failed login: %s\n", name)
+			log.Printf("Failed login: %s%s\n", name, ipInfo)
 		}
 		http.Redirect(response, request, "/", 302)
 		return
@@ -94,9 +118,9 @@ func loginHandler(response http.ResponseWriter, request *http.Request) {
 
 	if matchedUser.Password != password {
 		if LogDetailedFail {
-			log.Printf("Failed login for user: %s (password: %q)\n", name, password)
+			log.Printf("Failed login for user: %s (password: %q)%s\n", name, password, ipInfo)
 		} else {
-			log.Printf("Failed login for user: %s\n", name)
+			log.Printf("Failed login for user: %s%s\n", name, ipInfo)
 		}
 		http.Redirect(response, request, "/", 302)
 		return
@@ -115,7 +139,7 @@ func loginHandler(response http.ResponseWriter, request *http.Request) {
 	}
 
 	http.SetCookie(response, cookie)
-	log.Printf("Logged in as: %s\n", matchedUser.Name)
+	log.Printf("Logged in as: %s%s\n", matchedUser.Name, ipInfo)
 	http.Redirect(response, request, "/userspace", 302)
 }
 

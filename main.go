@@ -27,6 +27,9 @@ var GlobalMaxUploadMB int64 = 100
 // LogDetailedFail controls whether passwords are logged on failed login attempts.
 var LogDetailedFail bool
 
+// LogIP controls whether client IP addresses are logged on login attempts.
+var LogIP bool
+
 // Config holds information about the content of the config.json file.
 // Path is the path to where the files are stored.
 var Config struct {
@@ -64,10 +67,12 @@ func main() {
 	keyFile := flag.String("key", "", "Path to TLS private key file (optional)")
 	maxUpload := flag.Int64("max-upload", 100, "Maximum upload size in MB (0 for unlimited)")
 	logDetailedFail := flag.Bool("log-detailed-fail", false, "Log submitted passwords on failed login attempts")
+	logIP := flag.Bool("log-ip", false, "Log client IP address on successful and failed login attempts")
 	flag.Parse()
 
 	GlobalMaxUploadMB = *maxUpload
 	LogDetailedFail = *logDetailedFail
+	LogIP = *logIP
 
 	// Create directory where files will be saved
 	if Config.Path == "" {

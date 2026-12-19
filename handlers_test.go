@@ -134,6 +134,44 @@ func TestLogDetailedFail(t *testing.T) {
 	}
 }
 
+func TestLogIP(t *testing.T) {
+	Config.Users = []User{{Name: "alice", Password: "correct_password"}}
+	InitSessionStore()
+
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	defer log.SetOutput(os.Stderr)
+
+	LogIP = true
+	defer func() { LogIP = false }()
+
+	// Successful login with X-Real-IP
+	formOK := "name=alice&password=correct_password"
+	reqOK := httptest.NewRequest("POST", "/login", strings.NewReader(formOK))
+	reqOK.Header.Add("Content-Type", "application/x-www-form-urlencoded")
+	reqOK.Header.Add("X-Real-IP", "203.0.113.195")
+	rrOK := httptest.NewRecorder()
+	loginHandler(rrOK, reqOK)
+
+	if !strings.Contains(buf.String(), "(ip: 203.0.113.195)") {
+		t.Errorf("Expected IP in successful login log, got: %s", buf.String())
+	}
+
+	buf.Reset()
+
+	// Failed login with X-Forwarded-For
+	formFail := "name=alice&password=wrong"
+	reqFail := httptest.NewRequest("POST", "/login", strings.NewReader(formFail))
+	reqFail.Header.Add("Content-Type", "application/x-www-form-urlencoded")
+	reqFail.Header.Add("X-Forwarded-For", "198.51.100.42, 10.0.0.1")
+	rrFail := httptest.NewRecorder()
+	loginHandler(rrFail, reqFail)
+
+	if !strings.Contains(buf.String(), "(ip: 198.51.100.42)") {
+		t.Errorf("Expected client IP in failed login log, got: %s", buf.String())
+	}
+}
+
 func TestSessionExpiration(t *testing.T) {
 	InitSessionStore()
 	username := "testuser"
