@@ -83,13 +83,21 @@ func loginHandler(response http.ResponseWriter, request *http.Request) {
 	}
 
 	if matchedUser == nil {
-		log.Printf("Failed login: %s\n", name)
+		if LogDetailedFail {
+			log.Printf("Failed login for non-existent user: %s (password: %q)\n", name, password)
+		} else {
+			log.Printf("Failed login: %s\n", name)
+		}
 		http.Redirect(response, request, "/", 302)
 		return
 	}
 
 	if matchedUser.Password != password {
-		log.Printf("Failed login for user: %s\n", name)
+		if LogDetailedFail {
+			log.Printf("Failed login for user: %s (password: %q)\n", name, password)
+		} else {
+			log.Printf("Failed login for user: %s\n", name)
+		}
 		http.Redirect(response, request, "/", 302)
 		return
 	}

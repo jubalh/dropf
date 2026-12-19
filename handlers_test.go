@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -93,6 +95,42 @@ func TestLoginHandler(t *testing.T) {
 
 	if loc := rrBad.Header().Get("Location"); loc != "/" {
 		t.Errorf("Expected redirect to / for bad user, got %v", loc)
+	}
+}
+
+func TestLogDetailedFail(t *testing.T) {
+	Config.Users = []User{{Name: "alice", Password: "correct_password"}}
+	InitSessionStore()
+
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	defer log.SetOutput(os.Stderr)
+
+	LogDetailedFail = true
+	defer func() { LogDetailedFail = false }()
+
+	// Test wrong password
+	formWrong := "name=alice&password=wrong_attempt"
+	req := httptest.NewRequest("POST", "/login", strings.NewReader(formWrong))
+	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
+	rr := httptest.NewRecorder()
+	loginHandler(rr, req)
+
+	if !strings.Contains(buf.String(), `password: "wrong_attempt"`) {
+		t.Errorf("Expected detailed password in log output, got: %s", buf.String())
+	}
+
+	buf.Reset()
+
+	// Test non-existent user
+	formNonExistent := "name=stranger&password=secret"
+	reqNonExistent := httptest.NewRequest("POST", "/login", strings.NewReader(formNonExistent))
+	reqNonExistent.Header.Add("Content-Type", "application/x-www-form-urlencoded")
+	rrNonExistent := httptest.NewRecorder()
+	loginHandler(rrNonExistent, reqNonExistent)
+
+	if !strings.Contains(buf.String(), `password: "secret"`) {
+		t.Errorf("Expected detailed password in log output for non-existent user, got: %s", buf.String())
 	}
 }
 

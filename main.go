@@ -24,6 +24,9 @@ type User struct {
 // GlobalMaxUploadMB stores the default max upload limit in MB (0 = unlimited).
 var GlobalMaxUploadMB int64 = 100
 
+// LogDetailedFail controls whether passwords are logged on failed login attempts.
+var LogDetailedFail bool
+
 // Config holds information about the content of the config.json file.
 // Path is the path to where the files are stored.
 var Config struct {
@@ -60,9 +63,11 @@ func main() {
 	certFile := flag.String("cert", "", "Path to TLS certificate file (optional)")
 	keyFile := flag.String("key", "", "Path to TLS private key file (optional)")
 	maxUpload := flag.Int64("max-upload", 100, "Maximum upload size in MB (0 for unlimited)")
+	logDetailedFail := flag.Bool("log-detailed-fail", false, "Log submitted passwords on failed login attempts")
 	flag.Parse()
 
 	GlobalMaxUploadMB = *maxUpload
+	LogDetailedFail = *logDetailedFail
 
 	// Create directory where files will be saved
 	if Config.Path == "" {
