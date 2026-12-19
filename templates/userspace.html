@@ -22,6 +22,12 @@
 					<input type="file" name="ufiles" id="ufiles" multiple="multiple" accept="image/*,video/*,*/*"/>
 					<input type="submit" id="upload-btn" value="Upload" />
 				</div>
+				<div id="progress-container">
+					<div class="progress-track">
+						<div id="progress-bar"></div>
+					</div>
+					<div id="upload-status"></div>
+				</div>
 			</form>
 		</section>
 
@@ -53,5 +59,57 @@
 			{{ end }}
 		</section>
 
+		<script>
+			document.getElementById('upload-form').addEventListener('submit', function(e) {
+				var fileInput = document.getElementById('ufiles');
+				if (!fileInput.files.length) {
+					e.preventDefault();
+					return;
+				}
+				e.preventDefault();
+
+				var submitBtn = document.getElementById('upload-btn');
+				var progressContainer = document.getElementById('progress-container');
+				var progressBar = document.getElementById('progress-bar');
+				var statusText = document.getElementById('upload-status');
+
+				submitBtn.disabled = true;
+				submitBtn.value = 'Uploading...';
+				progressContainer.style.display = 'block';
+
+				var formData = new FormData(this);
+				var xhr = new XMLHttpRequest();
+				xhr.open('POST', '/upload', true);
+
+				xhr.upload.onprogress = function(e) {
+					if (e.lengthComputable) {
+						var percent = Math.round((e.loaded / e.total) * 100);
+						progressBar.style.width = percent + '%';
+						statusText.textContent = 'Uploading: ' + percent + '%';
+					}
+				};
+
+				xhr.onload = function() {
+					if (xhr.status >= 200 && xhr.status < 400) {
+						statusText.textContent = 'Upload complete! Refreshing...';
+						window.location.reload();
+					} else {
+						submitBtn.disabled = false;
+						submitBtn.value = 'Upload';
+						statusText.textContent = 'Upload failed: ' + (xhr.responseText || 'Server error');
+						statusText.style.color = '#e53e3e';
+					}
+				};
+
+				xhr.onerror = function() {
+					submitBtn.disabled = false;
+					submitBtn.value = 'Upload';
+					statusText.textContent = 'Network error during upload.';
+					statusText.style.color = '#e53e3e';
+				};
+
+				xhr.send(formData);
+			});
+		</script>
 	</body>
 </html>
