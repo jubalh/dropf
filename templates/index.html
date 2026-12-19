@@ -7,33 +7,24 @@
 		<link rel="stylesheet" href="/static/css/index.css">
 	</head>
 	<body>
-		<div class="container">
-			<div class="header">
-				<h1>dropf</h1>
-			</div>
-
-			<div class="mainpart">
-				<div class="Content leftContent">
-					<img id="icon" src="/static/images/dropf.png">
+		<div class="login-wrapper">
+			<div class="login-card">
+				<div class="login-header">
+					<img id="login-logo" src="/static/images/dropf.png" alt="dropf logo">
+					<h1>dropf</h1>
+					<p class="tagline">Drop your files</p>
 				</div>
-
-				<div class="Content rightContent">
-					<div class="login">
-						<h2>Drop your files</h2>
-						<form method="post" action="/login">
-							<div class="form-group">
-								<label for="name">Username</label>
-								<input type="text" id="name" name="name" placeholder="Enter username" autofocus required>
-							</div>
-							<div class="form-group">
-								<label for="password">Password</label>
-								<input type="password" id="password" name="password" placeholder="Enter password" required>
-							</div>
-							<button type="submit">Login</button>
-						</form>
+				<form method="post" action="/login">
+					<div class="form-group">
+						<label for="name">Username</label>
+						<input type="text" id="name" name="name" placeholder="Enter your username" autofocus required>
 					</div>
-				</div>
-
+					<div class="form-group">
+						<label for="password">Password</label>
+						<input type="password" id="password" name="password" placeholder="Enter your password" required>
+					</div>
+					<button type="submit" class="btn-login">Login</button>
+				</form>
 			</div>
 		</div>
 	</body>
