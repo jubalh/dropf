@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"log"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -292,5 +294,67 @@ func TestGetUserMaxUploadBytes(t *testing.T) {
 	GlobalMaxUploadMB = 0
 	if bytes := getUserMaxUploadBytes("default_user"); bytes != 0 {
 		t.Errorf("Expected 0 (unlimited) for default_user when GlobalMaxUploadMB=0, got %d", bytes)
+	}
+}
+
+func TestUploadHandler(t *testing.T) {
+	Config.Path = t.TempDir()
+	username := "testuser"
+	Config.Users = []User{{Name: username, Password: "password"}}
+	InitSessionStore()
+
+	sessionID := CreateSession(username)
+
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	part, err := writer.CreateFormFile("ufiles", "uploaded_doc.txt")
+	if err != nil {
+		t.Fatalf("Failed to create form file: %v", err)
+	}
+	part.Write([]byte("file content here"))
+	writer.Close()
+
+	req := httptest.NewRequest("POST", "/upload", &body)
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	req.AddCookie(&http.Cookie{Name: CookieName, Value: sessionID})
+	rr := httptest.NewRecorder()
+
+	uploadHandler(rr, req)
+
+	if rr.Code != http.StatusFound {
+		t.Errorf("Expected 302 redirect after upload, got %v", rr.Code)
+	}
+
+	savedFile := filepath.Join(Config.Path, username, "uploaded_doc.txt")
+	content, err := os.ReadFile(savedFile)
+	if err != nil {
+		t.Fatalf("Expected uploaded file to exist on disk: %v", err)
+	}
+	if string(content) != "file content here" {
+		t.Errorf("Unexpected file content: %s", string(content))
+	}
+}
+
+func TestUploadCanceled(t *testing.T) {
+	Config.Path = t.TempDir()
+	username := "testuser"
+	Config.Users = []User{{Name: username, Password: "password"}}
+	InitSessionStore()
+
+	sessionID := CreateSession(username)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel() // simulate aborted request
+
+	var body bytes.Buffer
+	req := httptest.NewRequest("POST", "/upload", &body).WithContext(ctx)
+	req.Header.Set("Content-Type", "multipart/form-data; boundary=missing")
+	req.AddCookie(&http.Cookie{Name: CookieName, Value: sessionID})
+	rr := httptest.NewRecorder()
+
+	uploadHandler(rr, req)
+
+	if rr.Code == http.StatusInternalServerError {
+		t.Errorf("Unexpected 500 error on canceled upload")
 	}
 }

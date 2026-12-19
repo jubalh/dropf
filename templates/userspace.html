@@ -40,7 +40,10 @@
 						<div class="progress-track">
 							<div id="progress-bar"></div>
 						</div>
-						<div id="upload-status"></div>
+						<div class="progress-info">
+							<div id="upload-status"></div>
+							<button type="button" id="cancel-upload-btn" class="btn-cancel-upload">Cancel</button>
+						</div>
 					</div>
 				</form>
 			</section>
@@ -81,20 +84,25 @@
 		</main>
 
 		<script>
+			var currentXhr = null;
+
 			function uploadFormData(formData) {
 				var progressContainer = document.getElementById('progress-container');
 				var progressBar = document.getElementById('progress-bar');
 				var statusText = document.getElementById('upload-status');
+				var cancelBtn = document.getElementById('cancel-upload-btn');
 
 				progressContainer.style.display = 'block';
+				if (cancelBtn) cancelBtn.style.display = 'inline-block';
 				progressBar.style.width = '0%';
-				statusText.style.color = '#4a5568';
+				statusText.style.color = '#475569';
 				statusText.textContent = 'Uploading: 0%';
 
 				var form = document.getElementById('upload-form');
 				var uploadUrl = form ? (form.getAttribute('action') || form.action) : '/upload';
 
 				var xhr = new XMLHttpRequest();
+				currentXhr = xhr;
 				xhr.open('POST', uploadUrl, true);
 
 				xhr.upload.onprogress = function(e) {
@@ -106,6 +114,8 @@
 				};
 
 				xhr.onload = function() {
+					currentXhr = null;
+					if (cancelBtn) cancelBtn.style.display = 'none';
 					if (xhr.status >= 200 && xhr.status < 400) {
 						statusText.textContent = 'Upload complete! Refreshing...';
 						window.location.reload();
@@ -116,11 +126,33 @@
 				};
 
 				xhr.onerror = function() {
+					currentXhr = null;
+					if (cancelBtn) cancelBtn.style.display = 'none';
 					statusText.textContent = 'Network error during upload.';
 					statusText.style.color = '#e53e3e';
 				};
 
+				xhr.onabort = function() {
+					currentXhr = null;
+					if (cancelBtn) cancelBtn.style.display = 'none';
+					progressBar.style.width = '0%';
+					statusText.textContent = 'Upload canceled.';
+					statusText.style.color = '#64748b';
+					setTimeout(function() {
+						progressContainer.style.display = 'none';
+					}, 2000);
+				};
+
 				xhr.send(formData);
+			}
+
+			var cancelBtn = document.getElementById('cancel-upload-btn');
+			if (cancelBtn) {
+				cancelBtn.addEventListener('click', function() {
+					if (currentXhr) {
+						currentXhr.abort();
+					}
+				});
 			}
 
 			var dropZone = document.getElementById('drop-zone');

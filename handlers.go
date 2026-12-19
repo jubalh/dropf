@@ -2,6 +2,8 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"html/template"
 	"io"
@@ -261,8 +263,12 @@ func uploadHandler(response http.ResponseWriter, request *http.Request) {
 		err = request.ParseMultipartForm(32 << 20)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		http.Error(response, "Upload too large", http.StatusRequestEntityTooLarge)
+		if errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, io.EOF) || errors.Is(err, context.Canceled) || request.Context().Err() != nil || strings.Contains(err.Error(), "unexpected EOF") {
+			log.Printf("Upload canceled by user: %s\n", username)
+			return
+		}
+		log.Printf("Upload error for user %s: %v\n", username, err)
+		http.Error(response, "Upload too large or failed", http.StatusRequestEntityTooLarge)
 		return
 	}
 
@@ -279,7 +285,8 @@ func uploadHandler(response http.ResponseWriter, request *http.Request) {
 			return
 		}
 
-		output, err := os.Create(filepath.Join(Config.Path, username, filename))
+		targetFile := filepath.Join(Config.Path, username, filename)
+		output, err := os.Create(targetFile)
 		if err != nil {
 			f.Close()
 			fmt.Fprintln(response, "Something went wrong!")
@@ -288,13 +295,14 @@ func uploadHandler(response http.ResponseWriter, request *http.Request) {
 		}
 
 		_, err = io.Copy(output, f)
-		if err != nil {
-			fmt.Fprintln(response, err)
-			fmt.Fprintln(os.Stderr, err)
-		}
-
 		output.Close()
 		f.Close()
+
+		if err != nil || request.Context().Err() != nil {
+			os.Remove(targetFile)
+			log.Printf("Upload interrupted or canceled for file %s by %s: %v\n", filename, username, err)
+			return
+		}
 
 		log.Printf("Uploaded file: %s by %s", filename, username)
 	}
