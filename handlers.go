@@ -10,7 +10,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
@@ -163,12 +162,20 @@ func uploadHandler(response http.ResponseWriter, request *http.Request) {
 		fmt.Fprintln(os.Stderr, err)
 	}
 
+	request.Body = http.MaxBytesReader(response, request.Body, 32<<20+1024)
 	err = request.ParseMultipartForm(32 << 20)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
+		http.Error(response, "Upload too large", http.StatusRequestEntityTooLarge)
+		return
 	}
 
 	for _, fh := range request.MultipartForm.File["ufiles"] {
+		filename := filepath.Base(fh.Filename)
+		if filename == "." || filename == "/" || filename == "" {
+			continue
+		}
+
 		f, err := fh.Open()
 		if err != nil {
 			fmt.Fprintln(response, "Something went wrong!")
@@ -176,15 +183,13 @@ func uploadHandler(response http.ResponseWriter, request *http.Request) {
 			return
 		}
 
-		defer f.Close()
-
-		output, err := os.Create(filepath.Join(Config.Path, username, fh.Filename))
+		output, err := os.Create(filepath.Join(Config.Path, username, filename))
 		if err != nil {
+			f.Close()
 			fmt.Fprintln(response, "Something went wrong!")
 			fmt.Fprintln(os.Stderr, err)
 			return
 		}
-		defer output.Close()
 
 		_, err = io.Copy(output, f)
 		if err != nil {
@@ -192,17 +197,17 @@ func uploadHandler(response http.ResponseWriter, request *http.Request) {
 			fmt.Fprintln(os.Stderr, err)
 		}
 
-		log.Printf("Uploaded file: %s by %s", fh.Filename, username)
+		output.Close()
+		f.Close()
+
+		log.Printf("Uploaded file: %s by %s", filename, username)
 	}
 	http.Redirect(response, request, "/userspace", 302)
 }
 
 // staticHandler takes care of images and other static files.
 func staticHandler(response http.ResponseWriter, request *http.Request) {
-	if strings.Contains(request.URL.Path, ".png") || strings.Contains(request.URL.Path, ".css") {
-		//fmt.Println(request.URL.Path[1:])
-		http.ServeFile(response, request, request.URL.Path[1:])
-	}
+	http.StripPrefix("/static/", http.FileServer(http.Dir("static"))).ServeHTTP(response, request)
 }
 
 // fileHandler takes care of getting/viewing or deleting a file.
@@ -224,39 +229,42 @@ func fileHandler(response http.ResponseWriter, request *http.Request) {
 		return
 	}
 
-	r, err := regexp.Compile("^/file/(view|delete)/" + username + "/")
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "ERROR regex: ", err)
-		return
-	}
-
-	if !r.MatchString(request.URL.Path) {
+	action := ""
+	prefix := ""
+	if strings.HasPrefix(request.URL.Path, "/file/view/"+username+"/") {
+		action = "view"
+		prefix = "/file/view/" + username + "/"
+	} else if strings.HasPrefix(request.URL.Path, "/file/delete/"+username+"/") {
+		action = "delete"
+		prefix = "/file/delete/" + username + "/"
+	} else {
 		log.Printf("UNAUTHORIZED: %s requires %s\n", username, request.URL.Path)
 		http.Redirect(response, request, "/", 302)
 		return
 	}
 
-	if strings.Contains(request.URL.Path, "/file/view/") {
-		log.Printf("%s requires %s\n", username, request.URL.Path)
+	filename, err := url.PathUnescape(strings.TrimPrefix(request.URL.Path, prefix))
+	if err != nil {
+		http.Error(response, "Invalid filename", http.StatusBadRequest)
+		return
+	}
+	filename = filepath.Base(filename)
+	if filename == "." || filename == "/" || filename == "" {
+		http.Redirect(response, request, "/userspace", 302)
+		return
+	}
 
-		req := request.URL.Path[11:]
-		if strings.Compare(req[0:len(username)+1], username+"/") == 0 {
-			http.ServeFile(response, request, "files/"+req)
-		} else {
-			http.Redirect(response, request, "/", 404)
-		}
-	} else if strings.Contains(request.URL.Path, "/file/delete/") {
-		file, err := url.PathUnescape(request.URL.String()[13:])
+	targetPath := filepath.Join(Config.Path, username, filename)
+
+	if action == "view" {
+		log.Printf("%s views %s\n", username, filename)
+		http.ServeFile(response, request, targetPath)
+	} else if action == "delete" {
+		log.Printf("Deleted file: %s by %s", filename, username)
+		err = os.Remove(targetPath)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error unescaping string: %s", err)
+			fmt.Fprintf(os.Stderr, "Error removing files: %s\n", err)
 		}
-		log.Printf("Deleted file: %s by %s", file, username)
-
-		err = os.Remove("files/" + file)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error removing files: %s", err)
-		}
-
 		http.Redirect(response, request, "/userspace", 302)
 	}
 }
