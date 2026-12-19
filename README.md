@@ -44,6 +44,22 @@ By default, dropf listens on port `9090`. You can specify a custom port with the
 ./dropf -port 8080
 ```
 
+You can also customize the maximum upload size in megabytes using `-max-upload` (default `100`, use `0` for unlimited):
+
+```sh
+./dropf -max-upload 500
+```
+
+Individual users can also be granted unlimited uploads or custom limits directly in `config.json`:
+
+```json
+{
+  "name": "gandalf",
+  "password": "mellon",
+  "unlimited_upload": true
+}
+```
+
 ### TLS / HTTPS (Let's Encrypt / Custom Certificates)
 
 To enable HTTPS directly, pass the paths to your TLS certificate and private key using the `-cert` and `-key` flags:

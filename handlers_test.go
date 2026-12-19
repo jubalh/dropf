@@ -133,3 +133,32 @@ func TestFormatFileSize(t *testing.T) {
 		}
 	}
 }
+
+func TestGetUserMaxUploadBytes(t *testing.T) {
+	fifty := int64(50)
+	Config.Users = []User{
+		{Name: "unlimited_user", UnlimitedUpload: true},
+		{Name: "custom_user", MaxUploadMB: &fifty},
+		{Name: "default_user"},
+	}
+
+	GlobalMaxUploadMB = 100
+
+	if bytes := getUserMaxUploadBytes("unlimited_user"); bytes != 0 {
+		t.Errorf("Expected 0 (unlimited) for unlimited_user, got %d", bytes)
+	}
+
+	if bytes := getUserMaxUploadBytes("custom_user"); bytes != 50<<20 {
+		t.Errorf("Expected %d for custom_user, got %d", 50<<20, bytes)
+	}
+
+	if bytes := getUserMaxUploadBytes("default_user"); bytes != 100<<20 {
+		t.Errorf("Expected %d for default_user, got %d", 100<<20, bytes)
+	}
+
+	// Test global unlimited
+	GlobalMaxUploadMB = 0
+	if bytes := getUserMaxUploadBytes("default_user"); bytes != 0 {
+		t.Errorf("Expected 0 (unlimited) for default_user when GlobalMaxUploadMB=0, got %d", bytes)
+	}
+}

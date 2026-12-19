@@ -15,9 +15,14 @@ import (
 // User holds information of the username and the password.
 // Both are stored in plain text in the config.json file.
 type User struct {
-	Name     string `json:"name"`
-	Password string `json:"password"`
+	Name            string `json:"name"`
+	Password        string `json:"password"`
+	UnlimitedUpload bool   `json:"unlimited_upload,omitempty"`
+	MaxUploadMB     *int64 `json:"max_upload_mb,omitempty"`
 }
+
+// GlobalMaxUploadMB stores the default max upload limit in MB (0 = unlimited).
+var GlobalMaxUploadMB int64 = 100
 
 // Config holds information about the content of the config.json file.
 // Path is the path to where the files are stored.
@@ -54,7 +59,10 @@ func main() {
 	port := flag.String("port", "9090", "Port to start service on")
 	certFile := flag.String("cert", "", "Path to TLS certificate file (optional)")
 	keyFile := flag.String("key", "", "Path to TLS private key file (optional)")
+	maxUpload := flag.Int64("max-upload", 100, "Maximum upload size in MB (0 for unlimited)")
 	flag.Parse()
+
+	GlobalMaxUploadMB = *maxUpload
 
 	// Create directory where files will be saved
 	if Config.Path == "" {

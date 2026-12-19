@@ -4,7 +4,8 @@
 	[
 		{
 			"name": "gandalf",
-			"password": "mellon"
+			"password": "mellon",
+			"unlimited_upload": true
 		}
 	]
 }

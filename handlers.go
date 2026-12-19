@@ -170,6 +170,28 @@ func userspaceHandler(response http.ResponseWriter, request *http.Request) {
 	executeTemplate("userspace.html", response, filler)
 }
 
+// getUserMaxUploadBytes returns the max upload limit in bytes for the given user, or 0 if unlimited.
+func getUserMaxUploadBytes(username string) int64 {
+	for _, u := range Config.Users {
+		if u.Name == username {
+			if u.UnlimitedUpload {
+				return 0
+			}
+			if u.MaxUploadMB != nil {
+				if *u.MaxUploadMB <= 0 {
+					return 0
+				}
+				return *u.MaxUploadMB << 20
+			}
+			break
+		}
+	}
+	if GlobalMaxUploadMB <= 0 {
+		return 0
+	}
+	return GlobalMaxUploadMB << 20
+}
+
 // uploadHandler uploads the file.
 func uploadHandler(response http.ResponseWriter, request *http.Request) {
 	id, err := GetSessionID(request)
@@ -194,8 +216,13 @@ func uploadHandler(response http.ResponseWriter, request *http.Request) {
 		fmt.Fprintln(os.Stderr, err)
 	}
 
-	request.Body = http.MaxBytesReader(response, request.Body, 32<<20+1024)
-	err = request.ParseMultipartForm(32 << 20)
+	maxBytes := getUserMaxUploadBytes(username)
+	if maxBytes > 0 {
+		request.Body = http.MaxBytesReader(response, request.Body, maxBytes+1024)
+		err = request.ParseMultipartForm(maxBytes)
+	} else {
+		err = request.ParseMultipartForm(32 << 20)
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		http.Error(response, "Upload too large", http.StatusRequestEntityTooLarge)
