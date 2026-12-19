@@ -69,6 +69,7 @@ func loginHandler(response http.ResponseWriter, request *http.Request) {
 					Secure:   request.TLS != nil || request.Header.Get("X-Forwarded-Proto") == "https",
 					SameSite: http.SameSiteLaxMode,
 					Path:     "/",
+					MaxAge:   int(SessionTTL.Seconds()),
 				}
 
 				http.SetCookie(response, cookie)
@@ -97,6 +98,14 @@ func logoutHandler(response http.ResponseWriter, request *http.Request) {
 		log.Printf("%s logged out\n", user)
 		DestroySession(id)
 	}
+
+	http.SetCookie(response, &http.Cookie{
+		Name:     CookieName,
+		Value:    "",
+		HttpOnly: true,
+		Path:     "/",
+		MaxAge:   -1,
+	})
 	http.Redirect(response, request, "/", 302)
 }
 

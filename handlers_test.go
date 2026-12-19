@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPathTraversalPrevention(t *testing.T) {
@@ -73,5 +74,40 @@ func TestLoginHandler(t *testing.T) {
 
 	if cookies[0].HttpOnly != true {
 		t.Errorf("Expected HttpOnly cookie")
+	}
+}
+
+func TestSessionExpiration(t *testing.T) {
+	InitSessionStore()
+	username := "testuser"
+	id := CreateSession(username)
+
+	// Verify active session works
+	req := httptest.NewRequest("GET", "/", nil)
+	req.AddCookie(&http.Cookie{Name: CookieName, Value: id})
+	retrievedID, err := GetSessionID(req)
+	if err != nil || retrievedID != id {
+		t.Fatalf("Expected valid session, got err: %v", err)
+	}
+
+	// Artificially expire session by moving LastSeen back 4 hours
+	sessionMu.Lock()
+	sess := SessionStore[id]
+	sess.LastSeen = time.Now().Add(-4 * time.Hour)
+	SessionStore[id] = sess
+	sessionMu.Unlock()
+
+	// Verify GetSessionID rejects expired session
+	_, err = GetSessionID(req)
+	if err == nil {
+		t.Errorf("Expected error for expired session, got nil")
+	}
+
+	// Verify session was removed from store
+	sessionMu.RLock()
+	_, exists := SessionStore[id]
+	sessionMu.RUnlock()
+	if exists {
+		t.Errorf("Expected expired session to be removed from store")
 	}
 }

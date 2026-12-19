@@ -92,6 +92,20 @@ func main() {
 		IdleTimeout:  120 * time.Second,
 	}
 
+	stopCleaner := make(chan struct{})
+	cleanerTicker := time.NewTicker(30 * time.Minute)
+	go func() {
+		for {
+			select {
+			case <-cleanerTicker.C:
+				CleanExpiredSessions()
+			case <-stopCleaner:
+				cleanerTicker.Stop()
+				return
+			}
+		}
+	}()
+
 	go func() {
 		if *certFile != "" && *keyFile != "" {
 			log.Println("Starting to listen with TLS on", bindAddr)
@@ -106,6 +120,7 @@ func main() {
 	}()
 
 	<-stop
+	close(stopCleaner)
 	fmt.Println()
 	log.Println("dropf shutting down...")
 
