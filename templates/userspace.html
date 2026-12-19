@@ -2,6 +2,7 @@
 <html>
 	<head>
 		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<link rel="stylesheet" href="/static/css/main.css">
 		<link rel="stylesheet" href="/static/css/userspace.css">
 	</head>
@@ -15,36 +16,40 @@
 		</section>
 
 		<section id="upload-section">
-			<h1>Upload a file</h1>
-			<form enctype="multipart/form-data" action="/upload" method="post">
-				<input type="file" name="ufiles" id="ufiles" multiple="multiple"/>
-				<input type="submit" value="upload" />
+			<h1>Upload files</h1>
+			<form id="upload-form" enctype="multipart/form-data" action="/upload" method="post">
+				<div class="upload-box">
+					<input type="file" name="ufiles" id="ufiles" multiple="multiple" accept="image/*,video/*,*/*"/>
+					<input type="submit" id="upload-btn" value="Upload" />
+				</div>
 			</form>
 		</section>
 
 		<section id="files-section">
 			{{ if .Files }}
 			<h1>List of files</h1>
-			<table id="file-table">
-				<tr>
-					<th>Name</th>
-					<th>Size</th>
-					<th>Date</th>
-					<th></th>
-				</tr>
-				{{ range .Files }}
-				<tr>
-					<td><a href="/file/view/{{ $.Username }}/{{ .Name }}"> {{ .Name }} </a></td>
-					<td>{{ .Size }} </td>
-					<td>{{ .ModTime }} </td>
-					<td>
-						<form method="post" action="/file/delete/{{ $.Username }}/{{ .Name }}" style="margin:0;">
-							<button type="submit">Delete</button>
-						</form>
-					</td>
-				</tr>
-				{{ end }}
-			</table>
+			<div class="table-container">
+				<table id="file-table">
+					<tr>
+						<th>Name</th>
+						<th>Size</th>
+						<th>Date</th>
+						<th></th>
+					</tr>
+					{{ range .Files }}
+					<tr>
+						<td><a href="/file/view/{{ $.Username }}/{{ .Name }}"> {{ .Name }} </a></td>
+						<td>{{ .Size }} </td>
+						<td>{{ .ModTime }} </td>
+						<td>
+							<form method="post" action="/file/delete/{{ $.Username }}/{{ .Name }}" style="margin:0;">
+								<button type="submit">Delete</button>
+							</form>
+						</td>
+					</tr>
+					{{ end }}
+				</table>
+			</div>
 			{{ end }}
 		</section>
 

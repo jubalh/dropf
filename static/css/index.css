@@ -29,3 +29,26 @@
 #icon {
   height: 120px;
 }
+
+@media (max-width: 600px) {
+  .mainpart {
+    flex-direction: column;
+    text-align: center;
+  }
+  .leftContent {
+    margin-right: 0;
+    margin-bottom: 20px;
+    float: none;
+  }
+  .login input[type=text], .login input[type=password] {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  .login button {
+    width: 100%;
+  }
+}
