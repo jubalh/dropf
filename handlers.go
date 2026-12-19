@@ -249,7 +249,7 @@ func uploadHandler(response http.ResponseWriter, request *http.Request) {
 		fmt.Fprintln(os.Stderr, err)
 	}
 
-	err = os.Mkdir(filepath.Join(Config.Path, username), 0750)
+	err = os.MkdirAll(filepath.Join(Config.Path, username), 0750)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 	}
