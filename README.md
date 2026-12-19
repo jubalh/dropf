@@ -113,8 +113,13 @@ server {
     ssl_certificate /etc/letsencrypt/live/dropf.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/dropf.example.com/privkey.pem;
 
-    # Allow uploads up to dropf's limit (32MB)
-    client_max_body_size 35M;
+    # Disable body size limit to allow large/unlimited uploads (or set e.g. 500M)
+    client_max_body_size 0;
+
+    # Generous timeouts for uploading large files and videos
+    client_body_timeout 600s;
+    proxy_read_timeout 600s;
+    proxy_send_timeout 600s;
 
     location / {
         proxy_pass http://127.0.0.1:9090;
