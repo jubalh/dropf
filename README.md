@@ -130,8 +130,3 @@ server {
     }
 }
 ```
-
-## Screenshots
-
-<img src="https://raw.githubusercontent.com/jubalh/dropf/master/screenshots/dropf-1.png">
-<img src="https://raw.githubusercontent.com/jubalh/dropf/master/screenshots/dropf-2.png">
